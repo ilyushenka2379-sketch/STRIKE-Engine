@@ -1,0 +1,5 @@
+/data/data/com.termux/files/home/STRIKE-Engine/build/CMakeFiles/strike.dir
+/data/data/com.termux/files/home/STRIKE-Engine/build/CMakeFiles/strike_demo.dir
+/data/data/com.termux/files/home/STRIKE-Engine/build/CMakeFiles/test.dir
+/data/data/com.termux/files/home/STRIKE-Engine/build/CMakeFiles/edit_cache.dir
+/data/data/com.termux/files/home/STRIKE-Engine/build/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,2 @@
+/data/data/com.termux/files/usr/bin/llvm-ar qc libstrike.a CMakeFiles/strike.dir/engine/engine.cpp.o
+/data/data/com.termux/files/usr/bin/llvm-ranlib libstrike.a

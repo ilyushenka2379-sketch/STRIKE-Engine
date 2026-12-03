@@ -1,0 +1,5 @@
+STRIKE Engine 0.3 — Android prototype
+Старый Termux-проект сохранён. Android-версия использует JNI, GLSurfaceView и GLES2 без SDL/X11.
+Загрузите ВСЕ файлы, включая .github, в отдельный репозиторий GitHub. Actions > Build Android APK > Run workflow. После успешной сборки скачайте STRIKE-Engine-APK из Artifacts, распакуйте и установите app-debug.apk.
+На ПК: открыть android в Android Studio или gradle -p android assembleDebug (Gradle 8.9, JDK 17, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1).
+Это прототип запуска движка с Surf, не визуальный редактор и не экспортёр произвольных игр. Android-сборка не проверена локально: SDK/NDK отсутствуют.

@@ -1,0 +1,15 @@
+#include "strike/gl_renderer.hpp"
+#include <cmath>
+#include <stdexcept>
+#include <vector>
+namespace strike {
+static GLuint shader(GLenum type,const char* src){GLuint s=glCreateShader(type);glShaderSource(s,1,&src,nullptr);glCompileShader(s);GLint ok;glGetShaderiv(s,GL_COMPILE_STATUS,&ok);if(!ok){char log[2048]={};glGetShaderInfoLog(s,sizeof log,nullptr,log);glDeleteShader(s);throw std::runtime_error(log);}return s;}
+GLRenderer::GLRenderer(){
+ const char* vs=R"(attribute vec3 aPos; attribute vec3 aColor; uniform vec3 eye; uniform vec4 angles; uniform vec2 projection; varying vec3 world; varying vec3 color; void main(){vec3 d=aPos-eye; float x=d.x*angles.x-d.z*angles.y; float z=d.x*angles.y+d.z*angles.x; float y=d.y*angles.z-z*angles.w; z=d.y*angles.w+z*angles.z; gl_Position=vec4(x*projection.x,y*projection.y,z*1.0004-0.10002,z); world=aPos;color=aColor;})";
+ const char* fs=R"(precision mediump float; varying vec3 world; varying vec3 color; void main(){vec2 grid=fract(world.xz*0.5); float line=step(0.035,grid.x)*step(0.035,grid.y); float fog=clamp((gl_FragCoord.z-0.997)*180.0,0.0,0.65); gl_FragColor=vec4(mix(color*(0.62+0.38*line),vec3(0.48,0.67,0.82),fog),1.0);})";
+ GLuint v=shader(GL_VERTEX_SHADER,vs),f=shader(GL_FRAGMENT_SHADER,fs);program=glCreateProgram();glAttachShader(program,v);glAttachShader(program,f);glLinkProgram(program);glDeleteShader(v);glDeleteShader(f);GLint ok;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok)throw std::runtime_error("Shader link failed");pos=glGetAttribLocation(program,"aPos");col=glGetAttribLocation(program,"aColor");eye=glGetUniformLocation(program,"eye");angles=glGetUniformLocation(program,"angles");projection=glGetUniformLocation(program,"projection");glGenBuffers(1,&buffer);
+}
+GLRenderer::~GLRenderer(){glDeleteBuffers(1,&buffer);glDeleteProgram(program);}
+void GLRenderer::upload(const Scene& s){std::vector<float> data;for(auto t:s.triangles){Vec3 c=t.shade=='+'?Vec3{.25f,.85f,.42f}: (t.shade=='#'||t.shade=='%')?Vec3{.23f,.58f,.78f}:Vec3{.84f,.52f,.25f};if(t.shade=='%'||t.shade=='-')c=c*.87f;for(auto p:{t.a,t.b,t.c})data.insert(data.end(),{p.x,p.y,p.z,c.x,c.y,c.z});}count=data.size()/6;glBindBuffer(GL_ARRAY_BUFFER,buffer);glBufferData(GL_ARRAY_BUFFER,data.size()*sizeof(float),data.data(),GL_STATIC_DRAW);}
+void GLRenderer::draw(const Camera& c,int w,int h){if(w<1||h<1)return;glViewport(0,0,w,h);glEnable(GL_DEPTH_TEST);glClearColor(.48f,.67f,.82f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);glUseProgram(program);glUniform3f(eye,c.position.x,c.position.y,c.position.z);glUniform4f(angles,std::cos(c.yaw),std::sin(c.yaw),std::cos(c.pitch),std::sin(c.pitch));float f=1/std::tan(c.fov*3.14159265f/360);glUniform2f(projection,f*h/w,f);glBindBuffer(GL_ARRAY_BUFFER,buffer);glEnableVertexAttribArray(pos);glEnableVertexAttribArray(col);glVertexAttribPointer(pos,3,GL_FLOAT,GL_FALSE,6*sizeof(float),nullptr);glVertexAttribPointer(col,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)(3*sizeof(float)));glDrawArrays(GL_TRIANGLES,0,count);}
+}
