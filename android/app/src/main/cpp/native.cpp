@@ -1,4 +1,3 @@
-#include <cmath>
 #include <jni.h>
 #include <chrono>
 #include <memory>
@@ -20,7 +19,5 @@ extern "C" JNIEXPORT void JNICALL Java_org_strike_engine_MainActivity_frame(JNIE
  while(accumulator>=1./120){game.step(1.f/120,steer,boost);accumulator-=1./120;}
  game.scene.camera.position=game.p+Vec3{0,1.4f,0};game.scene.camera.yaw=yaw;game.scene.camera.pitch=pitch;renderer->draw(game.scene.camera,w,h);
 }
-static strike::GLRenderer* editorRenderer=nullptr;
-extern "C" JNIEXPORT void JNICALL Java_org_strike_engine_EditorActivity_setup(JNIEnv*,jclass){editorRenderer=new strike::GLRenderer();}
-extern "C" JNIEXPORT void JNICALL Java_org_strike_engine_EditorActivity_mesh(JNIEnv* env,jclass,jfloatArray arr){if(!editorRenderer)return;strike::Scene s;auto n=env->GetArrayLength(arr);auto a=env->GetFloatArrayElements(arr,nullptr);if(!a)return;for(int i=0;i+8<n;i+=9)s.triangles.push_back({{a[i],a[i+1],a[i+2]},{a[i+3],a[i+4],a[i+5]},{a[i+6],a[i+7],a[i+8]},'#'});env->ReleaseFloatArrayElements(arr,a,JNI_ABORT);editorRenderer->upload(s);}
-extern "C" JNIEXPORT void JNICALL Java_org_strike_engine_EditorActivity_draw(JNIEnv*,jclass,jint w,jint h,jfloat yaw,jfloat pitch,jfloat distance){if(!editorRenderer)return;strike::Camera c;c.yaw=yaw;c.pitch=pitch;c.position={-distance*std::sin(yaw)*std::cos(pitch),-distance*std::sin(pitch),-distance*std::cos(yaw)*std::cos(pitch)};editorRenderer->draw(c,w,h);}
+#include <cstdio>
+extern "C" JNIEXPORT jstring JNICALL Java_org_strike_engine_MainActivity_stats(JNIEnv* env,jclass){char buf[160];std::snprintf(buf,sizeof(buf),"%.0f u/s   |   %.1f s   |   Falls %d%s",std::hypot(game.v.x,game.v.z),game.elapsed,game.falls,game.finished?"   FINISH":"");return env->NewStringUTF(buf);}
